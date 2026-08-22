@@ -31,20 +31,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Download patch
+        id: download
         uses: actions/download-artifact@v8
         with:
-          pattern: pinned-browsers
-          merge-multiple: true
+          name: pinned-browsers
+        continue-on-error: true
       - name: Apply Patch
-        id: apply
+        if: steps.download.outcome == 'success'
         run: |
-          if [ -s changes.patch ]; then
-            git apply --index changes.patch
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-          rm -f changes.patch
+          git apply --index changes.patch
+          rm changes.patch
       - name: Create Pull Request
-        if: steps.apply.outputs.changed == 'true'
+        if: steps.download.outcome == 'success'
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.SELENIUM_CI_TOKEN }}
