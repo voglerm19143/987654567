@@ -69,6 +69,20 @@ module Selenium
         end
       end
 
+      describe '#zip_directory' do
+        it 'unzips to a single top-level folder named for the directory' do
+          create_file
+
+          File.open(zip_file, 'wb') do |io|
+            io << Base64.decode64(described_class.zip_directory(dir_to_zip))
+          end
+
+          unzipped = described_class.unzip(zip_file)
+          expect(Dir.children(unzipped)).to eq([File.basename(dir_to_zip)])
+          expect(File.read(File.join(unzipped, File.basename(dir_to_zip), base_file_name))).to eq(file_content)
+        end
+      end
+
       describe '#unzip' do
         it 'a file' do
           File.open(zip_file, 'wb') do |io|

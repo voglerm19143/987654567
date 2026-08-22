@@ -56,14 +56,13 @@ module Selenium
         end
 
         def zip(path)
-          with_tmp_zip do |zip|
-            ::Find.find(path) do |file|
-              add_zip_entry zip, file, file.sub("#{path}/", '') unless File.directory?(file)
-            end
+          encode_zip(path, path)
+        end
 
-            zip.commit
-            File.open(zip.name, 'rb') { |io| Base64.strict_encode64 io.read }
-          end
+        # Keeps +path+ as the archive's single top-level entry (unlike #zip, which flattens its
+        # contents), so an unpacked extension uploaded to a Grid node resolves to one directory.
+        def zip_directory(path)
+          encode_zip(path, File.dirname(path))
         end
 
         def zip_file(path)
@@ -76,6 +75,17 @@ module Selenium
         end
 
         private
+
+        def encode_zip(path, base)
+          with_tmp_zip do |zip|
+            ::Find.find(path) do |file|
+              add_zip_entry zip, file, file.sub("#{base}/", '') unless File.directory?(file)
+            end
+
+            zip.commit
+            File.open(zip.name, 'rb') { |io| Base64.strict_encode64 io.read }
+          end
+        end
 
         def with_tmp_zip(&blk)
           # Don't use Tempfile since it lacks rb_file_s_rename permission on Windows.

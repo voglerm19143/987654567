@@ -281,7 +281,8 @@ module Selenium
       # Installs a browser extension.
       #
       # Accepts an unpacked directory, a packed extension (.xpi/.crx/.zip), or already-encoded base64
-      # bytes. Chromium currently installs only unpacked directories (SeleniumHQ/selenium#16541).
+      # bytes, and works with remote (Grid) sessions. Chromium currently installs only unpacked
+      # directories (SeleniumHQ/selenium#16541); on a Grid the directory is uploaded to the node.
       #
       # @note Chromium requires a BiDi session (set +web_socket_url+ to true in the browser options);
       #   Firefox falls back to the WebDriver-classic endpoint when BiDi is not enabled.
