@@ -277,6 +277,34 @@ module Selenium
         @network ||= WebDriver::Network.new(bridge)
       end
 
+      #
+      # Installs a browser extension.
+      #
+      # Accepts an unpacked directory, a packed extension (.xpi/.crx/.zip), or already-encoded base64
+      # bytes, and works with remote (Grid) sessions. Chromium currently installs only unpacked
+      # directories (SeleniumHQ/selenium#16541); on a Grid the directory is uploaded to the node.
+      #
+      # @note Chromium requires a BiDi session (set +web_socket_url+ to true in the browser options);
+      #   Firefox falls back to the WebDriver-classic endpoint when BiDi is not enabled.
+      # @param [String] path unpacked extension directory, packed extension file, or base64-encoded bytes
+      # @return [WebExtension] handle for the installed extension
+      #
+
+      def install_web_extension(...)
+        bridge.install_web_extension(...)
+      end
+
+      #
+      # Uninstalls a browser extension installed with {#install_web_extension}.
+      #
+      # @note Chromium requires a BiDi session; Firefox falls back to the WebDriver-classic endpoint when BiDi is not enabled.
+      # @param [WebExtension] extension handle returned by {#install_web_extension}
+      #
+
+      def uninstall_web_extension(extension)
+        bridge.uninstall_web_extension(extension.id)
+      end
+
       #-------------------------------- sugar  --------------------------------
 
       #
